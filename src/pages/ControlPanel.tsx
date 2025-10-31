@@ -1,61 +1,51 @@
 import { useState, useEffect } from 'react';
 import { Shield, TrendingUp, Radio } from 'lucide-react';
-import { MOCK_UNITS } from '@/lib/mock-data';
 import { MineUnit } from '@/types/mine-system';
 import { UnitCard } from '@/components/control-panel/UnitCard';
 import { AlertModal } from '@/components/control-panel/AlertModal';
+import { UnitDetailModal } from '@/components/control-panel/UnitDetailModal';
 import { checkSensorThresholds } from '@/lib/sensor-utils';
 import { useToast } from '@/hooks/use-toast';
+import { useRealtimeUnits } from '@/hooks/useRealtimeUnits';
 
 const ControlPanel = () => {
-  const [units, setUnits] = useState<MineUnit[]>(MOCK_UNITS);
+  const { units, loading, updateUnitStatus } = useRealtimeUnits();
   const [selectedUnit, setSelectedUnit] = useState<MineUnit | null>(null);
   const [alertModalOpen, setAlertModalOpen] = useState(false);
+  const [detailModalOpen, setDetailModalOpen] = useState(false);
   const [sirenPlaying, setSirenPlaying] = useState(false);
   const { toast } = useToast();
 
   // Monitor for alerts
   useEffect(() => {
-    const interval = setInterval(() => {
-      setUnits((prevUnits) =>
-        prevUnits.map((unit) => {
-          const { isAlert, exceededSensors } = checkSensorThresholds(unit.sensors);
+    units.forEach((unit) => {
+      const { isAlert, exceededSensors } = checkSensorThresholds(unit.sensors);
 
-          if (isAlert && unit.status === 'normal') {
-            // Trigger initial alert
-            setSirenPlaying(true);
-            setSelectedUnit(unit);
-            setAlertModalOpen(true);
+      if (isAlert && unit.status === 'normal') {
+        // Trigger initial alert
+        setSirenPlaying(true);
+        setSelectedUnit(unit);
+        setAlertModalOpen(true);
 
-            toast({
-              title: 'ALERT TRIGGERED',
-              description: `${unit.name} - ${exceededSensors.join(', ')}`,
-              variant: 'destructive',
-            });
+        toast({
+          title: 'ALERT TRIGGERED',
+          description: `${unit.name} - ${exceededSensors.join(', ')}`,
+          variant: 'destructive',
+        });
 
-            return {
-              ...unit,
-              status: 'initial-alert' as const,
-              alertCause: exceededSensors,
-            };
-          }
+        // Update status in database
+        updateUnitStatus(unit.id, {
+          status: 'initial-alert',
+          alert_cause: exceededSensors,
+        });
+      }
+    });
+  }, [units, toast, updateUnitStatus]);
 
-          return unit;
-        })
-      );
-    }, 5000);
-
-    return () => clearInterval(interval);
-  }, [toast]);
-
-  const handleConfirmRescueTime = (unitId: string, time: string) => {
-    setUnits((prevUnits) =>
-      prevUnits.map((unit) =>
-        unit.id === unitId
-          ? { ...unit, rescueETA: time }
-          : unit
-      )
-    );
+  const handleConfirmRescueTime = async (unitId: string, time: string) => {
+    await updateUnitStatus(unitId, {
+      rescue_eta: time,
+    });
 
     toast({
       title: 'Rescue ETA Confirmed',
@@ -65,7 +55,20 @@ const ControlPanel = () => {
 
   const handleUnitClick = (unit: MineUnit) => {
     setSelectedUnit(unit);
-    setAlertModalOpen(true);
+    
+    // If there's an active alert, show alert modal; otherwise show detail modal
+    if (unit.status !== 'normal') {
+      setAlertModalOpen(true);
+    } else {
+      setDetailModalOpen(true);
+    }
+
+    // Mark messages as read
+    if (unit.hasUnreadMessage) {
+      updateUnitStatus(unit.id, {
+        has_unread_message: false,
+      });
+    }
   };
 
   // Calculate sector averages
@@ -76,6 +79,14 @@ const ControlPanel = () => {
     temperature: units.reduce((sum, u) => sum + u.sensors.temperature, 0) / units.length,
     gas: units.reduce((sum, u) => sum + u.sensors.gas, 0) / units.length,
   };
+
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background">
+        <div className="font-mono text-xl text-foreground">Loading Control Panel...</div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background p-6">
@@ -146,6 +157,13 @@ const ControlPanel = () => {
         onConfirmRescueTime={(time) =>
           selectedUnit && handleConfirmRescueTime(selectedUnit.id, time)
         }
+      />
+
+      {/* Unit Detail Modal */}
+      <UnitDetailModal
+        unit={selectedUnit}
+        open={detailModalOpen}
+        onClose={() => setDetailModalOpen(false)}
       />
 
       {/* Siren Audio (hidden) */}

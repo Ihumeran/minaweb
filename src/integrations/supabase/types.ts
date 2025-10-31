@@ -14,7 +14,93 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      messages: {
+        Row: {
+          created_at: string
+          from_type: string
+          id: string
+          message_text: string
+          unit_id: string
+        }
+        Insert: {
+          created_at?: string
+          from_type: string
+          id?: string
+          message_text: string
+          unit_id: string
+        }
+        Update: {
+          created_at?: string
+          from_type?: string
+          id?: string
+          message_text?: string
+          unit_id?: string
+        }
+        Relationships: []
+      }
+      unit_status: {
+        Row: {
+          alert_cause: string[] | null
+          battery: number
+          has_unread_message: boolean
+          id: string
+          last_update: string
+          location_x: number
+          location_y: number
+          location_z: number
+          name: string
+          rescue_eta: string | null
+          sensor_accelerometer: number
+          sensor_gas: number
+          sensor_pressure: number
+          sensor_temperature: number
+          sensor_vibration: number
+          signal: number
+          status: string
+          zone: string
+        }
+        Insert: {
+          alert_cause?: string[] | null
+          battery: number
+          has_unread_message?: boolean
+          id: string
+          last_update?: string
+          location_x: number
+          location_y: number
+          location_z: number
+          name: string
+          rescue_eta?: string | null
+          sensor_accelerometer: number
+          sensor_gas: number
+          sensor_pressure: number
+          sensor_temperature: number
+          sensor_vibration: number
+          signal: number
+          status: string
+          zone: string
+        }
+        Update: {
+          alert_cause?: string[] | null
+          battery?: number
+          has_unread_message?: boolean
+          id?: string
+          last_update?: string
+          location_x?: number
+          location_y?: number
+          location_z?: number
+          name?: string
+          rescue_eta?: string | null
+          sensor_accelerometer?: number
+          sensor_gas?: number
+          sensor_pressure?: number
+          sensor_temperature?: number
+          sensor_vibration?: number
+          signal?: number
+          status?: string
+          zone?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

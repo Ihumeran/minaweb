@@ -3,53 +3,122 @@ import { useParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
-import { MOCK_UNITS } from '@/lib/mock-data';
 import { MineUnit } from '@/types/mine-system';
 import { formatSensorValue, getSensorStatus } from '@/lib/sensor-utils';
-import { AlertTriangle, Battery, Signal, Send, MessageCircle } from 'lucide-react';
+import { AlertTriangle, Battery, Signal, Send, MessageCircle, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { useRealtimeUnits } from '@/hooks/useRealtimeUnits';
+import { useRealtimeMessages } from '@/hooks/useRealtimeMessages';
+import { supabase } from '@/integrations/supabase/client';
 
 const WorkerScreen = () => {
   const { unitId } = useParams();
-  const [unit, setUnit] = useState<MineUnit | null>(null);
+  const { units, loading, updateUnitStatus } = useRealtimeUnits();
+  const unit = units.find((u) => u.id === unitId) || null;
+  const { messages: dbMessages, sendMessage: sendDbMessage } = useRealtimeMessages(unitId || '');
   const [message, setMessage] = useState('');
   const [chatOpen, setChatOpen] = useState(false);
+  const [chatInput, setChatInput] = useState('');
   const [chatMessages, setChatMessages] = useState<Array<{ from: string; text: string }>>([]);
+  const [chatLoading, setChatLoading] = useState(false);
   const { toast } = useToast();
 
-  useEffect(() => {
-    const foundUnit = MOCK_UNITS.find((u) => u.id === unitId);
-    if (foundUnit) {
-      setUnit(foundUnit);
+  const handleSendMessage = async () => {
+    if (message.trim() && unitId) {
+      try {
+        await sendDbMessage('worker', message);
+        toast({
+          title: 'Message Sent',
+          description: 'Your message has been sent to the Control Panel',
+        });
+        setMessage('');
+      } catch (error) {
+        toast({
+          title: 'Error',
+          description: 'Failed to send message',
+          variant: 'destructive',
+        });
+      }
     }
-  }, [unitId]);
+  };
 
-  const handleSendMessage = () => {
-    if (message.trim()) {
-      toast({
-        title: 'Message Sent',
-        description: 'Your message has been sent to the Control Panel',
+  const handleAIChatSend = async () => {
+    if (!chatInput.trim() || !unitId) return;
+
+    const userMessage = chatInput;
+    setChatInput('');
+    setChatMessages((prev) => [...prev, { from: 'You', text: userMessage }]);
+    setChatLoading(true);
+
+    try {
+      const { data, error } = await supabase.functions.invoke('worker-ai-chat', {
+        body: {
+          message: userMessage,
+          conversationHistory: chatMessages.map((m) => ({
+            role: m.from === 'You' ? 'user' : 'assistant',
+            content: m.text,
+          })),
+        },
       });
-      setMessage('');
+
+      if (error) throw error;
+
+      setChatMessages((prev) => [...prev, { from: 'AI Assistant', text: data.message }]);
+    } catch (error) {
+      toast({
+        title: 'Error',
+        description: 'Failed to get AI response',
+        variant: 'destructive',
+      });
+    } finally {
+      setChatLoading(false);
     }
   };
 
-  const handleEmergency = () => {
-    toast({
-      title: 'EMERGENCY ALERT TRIGGERED',
-      description: 'Medical emergency escalation sent to Control Panel',
-      variant: 'destructive',
-    });
+  const handleEmergency = async () => {
+    if (!unitId) return;
+
+    try {
+      await updateUnitStatus(unitId, {
+        status: 'worker-escalation',
+      });
+
+      toast({
+        title: 'EMERGENCY ALERT TRIGGERED',
+        description: 'Medical emergency escalation sent to Control Panel',
+        variant: 'destructive',
+      });
+    } catch (error) {
+      toast({
+        title: 'Error',
+        description: 'Failed to trigger emergency alert',
+        variant: 'destructive',
+      });
+    }
   };
 
-  const handleRescued = () => {
-    toast({
-      title: 'RESCUE CONFIRMED',
-      description: 'Alert has been resolved',
-    });
+  const handleRescued = async () => {
+    if (!unitId) return;
+
+    try {
+      await updateUnitStatus(unitId, {
+        status: 'rescued',
+      });
+
+      toast({
+        title: 'RESCUE CONFIRMED',
+        description: 'Alert has been resolved',
+      });
+    } catch (error) {
+      toast({
+        title: 'Error',
+        description: 'Failed to confirm rescue',
+        variant: 'destructive',
+      });
+    }
   };
 
-  if (!unit) {
+  if (loading || !unit) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-worker-bg">
         <div className="font-mono text-2xl text-worker-text">Loading Unit Data...</div>
@@ -133,6 +202,35 @@ const WorkerScreen = () => {
         <h2 className="mb-4 font-mono text-2xl font-bold uppercase text-worker-text">
           Communication
         </h2>
+
+        {/* Messages from Control Panel */}
+        {dbMessages.filter((m) => m.from === 'control').length > 0 && (
+          <div className="mb-4 rounded-sm border-2 border-worker-text bg-worker-bg p-4">
+            <div className="mb-3 flex items-center gap-2">
+              <MessageCircle className="h-5 w-5 text-worker-text" />
+              <span className="font-mono text-sm uppercase text-worker-data">
+                Messages from Control Panel
+              </span>
+            </div>
+            <div className="space-y-2">
+              {dbMessages
+                .filter((m) => m.from === 'control')
+                .map((msg) => (
+                  <div key={msg.id} className="rounded-sm border border-worker-text bg-black p-3">
+                    <div className="mb-1 flex items-center justify-between">
+                      <span className="font-mono text-xs font-bold uppercase text-worker-data">
+                        Control Panel
+                      </span>
+                      <span className="font-mono text-xs text-worker-text/70">
+                        {msg.timestamp.toLocaleTimeString()}
+                      </span>
+                    </div>
+                    <div className="font-mono text-sm text-worker-text">{msg.text}</div>
+                  </div>
+                ))}
+            </div>
+          </div>
+        )}
         
         <div className="mb-4 rounded-sm border-2 border-worker-text bg-worker-bg p-4">
           <div className="mb-3 flex items-center gap-2">
@@ -168,18 +266,42 @@ const WorkerScreen = () => {
             <div className="mb-4 font-mono text-sm uppercase text-worker-data">
               AI Assistant - First Aid & Safety Guidance
             </div>
-            <div className="h-64 overflow-y-auto rounded-sm border border-worker-text bg-black p-4">
+            <div className="mb-4 h-64 overflow-y-auto rounded-sm border border-worker-text bg-black p-4">
               {chatMessages.length === 0 ? (
                 <div className="font-mono text-sm text-worker-text/70">
                   Ask me anything about safety procedures, first aid, or equipment instructions...
                 </div>
               ) : (
                 chatMessages.map((msg, idx) => (
-                  <div key={idx} className="mb-2 font-mono text-sm text-worker-text">
-                    <span className="font-bold text-worker-data">{msg.from}:</span> {msg.text}
+                  <div key={idx} className="mb-3 font-mono text-sm">
+                    <span className="font-bold text-worker-data">{msg.from}:</span>{' '}
+                    <span className="text-worker-text">{msg.text}</span>
                   </div>
                 ))
               )}
+              {chatLoading && (
+                <div className="flex items-center gap-2 font-mono text-sm text-worker-data">
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <span>AI thinking...</span>
+                </div>
+              )}
+            </div>
+            <div className="flex gap-2">
+              <Input
+                value={chatInput}
+                onChange={(e) => setChatInput(e.target.value)}
+                placeholder="Ask the AI assistant..."
+                className="border-2 border-worker-text bg-black font-mono text-worker-text placeholder:text-worker-text/50"
+                onKeyDown={(e) => e.key === 'Enter' && handleAIChatSend()}
+                disabled={chatLoading}
+              />
+              <Button
+                onClick={handleAIChatSend}
+                disabled={chatLoading}
+                className="bg-worker-text font-mono font-bold text-black hover:bg-worker-data"
+              >
+                <Send className="h-5 w-5" />
+              </Button>
             </div>
           </Card>
         )}
