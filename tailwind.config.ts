@@ -47,15 +47,38 @@ export default {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
-        sidebar: {
-          DEFAULT: "hsl(var(--sidebar-background))",
-          foreground: "hsl(var(--sidebar-foreground))",
-          primary: "hsl(var(--sidebar-primary))",
-          "primary-foreground": "hsl(var(--sidebar-primary-foreground))",
-          accent: "hsl(var(--sidebar-accent))",
-          "accent-foreground": "hsl(var(--sidebar-accent-foreground))",
-          border: "hsl(var(--sidebar-border))",
-          ring: "hsl(var(--sidebar-ring))",
+        success: {
+          DEFAULT: "hsl(var(--success))",
+          foreground: "hsl(var(--success-foreground))",
+        },
+        warning: {
+          DEFAULT: "hsl(var(--warning))",
+          foreground: "hsl(var(--warning-foreground))",
+        },
+        worker: {
+          bg: "hsl(var(--worker-bg))",
+          text: "hsl(var(--worker-text))",
+          data: "hsl(var(--worker-data))",
+          warning: "hsl(var(--worker-warning))",
+          danger: "hsl(var(--worker-danger))",
+          safe: "hsl(var(--worker-safe))",
+        },
+        alert: {
+          normal: "hsl(var(--alert-normal))",
+          warning: "hsl(var(--alert-warning))",
+          danger: "hsl(var(--alert-danger))",
+          critical: "hsl(var(--alert-critical))",
+          rescued: "hsl(var(--alert-rescued))",
+        },
+        sensor: {
+          safe: "hsl(var(--sensor-safe))",
+          caution: "hsl(var(--sensor-caution))",
+          danger: "hsl(var(--sensor-danger))",
+        },
+        metal: {
+          light: "hsl(var(--metal-light))",
+          mid: "hsl(var(--metal-mid))",
+          dark: "hsl(var(--metal-dark))",
         },
       },
       borderRadius: {
@@ -80,10 +103,39 @@ export default {
             height: "0",
           },
         },
+        "pulse-alert": {
+          "0%, 100%": {
+            opacity: "1",
+            transform: "scale(1)",
+          },
+          "50%": {
+            opacity: "0.7",
+            transform: "scale(1.05)",
+          },
+        },
+        "flash-red": {
+          "0%, 100%": {
+            opacity: "1",
+          },
+          "50%": {
+            opacity: "0.3",
+          },
+        },
+        "glow-pulse": {
+          "0%, 100%": {
+            boxShadow: "0 0 20px hsl(48 100% 50% / 0.5)",
+          },
+          "50%": {
+            boxShadow: "0 0 40px hsl(48 100% 50% / 0.8)",
+          },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
+        "pulse-alert": "pulse-alert 1s ease-in-out infinite",
+        "flash-red": "flash-red 0.5s ease-in-out infinite",
+        "glow-pulse": "glow-pulse 2s ease-in-out infinite",
       },
     },
   },
