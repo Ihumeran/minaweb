@@ -1,6 +1,5 @@
-import { useEffect, useRef } from 'react';
-import mapboxgl from 'mapbox-gl';
-import 'mapbox-gl/dist/mapbox-gl.css';
+import { useState } from 'react';
+import { APIProvider, Map, AdvancedMarker, InfoWindow } from '@vis.gl/react-google-maps';
 import { MineUnit } from '@/types/mine-system';
 
 interface MapViewProps {
@@ -8,93 +7,69 @@ interface MapViewProps {
   onUnitClick: (unit: MineUnit) => void;
 }
 
-// Mapbox public token
-mapboxgl.accessToken = 'pk.eyJ1IjoiYWltYXN0ZXIiLCJhIjoiY21oZnY0bnQwMDloejJrczM5c3Fva28xaiJ9.81M4ZH4ALkx8Pz34bdAXvQ';
+// Add your Google Maps API key here
+const GOOGLE_MAPS_API_KEY = 'YOUR_GOOGLE_MAPS_API_KEY';
 
 export function MapView({ units, onUnitClick }: MapViewProps) {
-  const mapContainer = useRef<HTMLDivElement>(null);
-  const map = useRef<mapboxgl.Map | null>(null);
-  const markersRef = useRef<{ [key: string]: mapboxgl.Marker }>({});
+  const [selectedUnit, setSelectedUnit] = useState<MineUnit | null>(null);
 
-  useEffect(() => {
-    if (!mapContainer.current || map.current) return;
+  const getMarkerColor = (unit: MineUnit) => {
+    if (unit.status === 'initial-alert' || unit.status === 'worker-escalation') {
+      return '#ef4444'; // red
+    } else if (unit.status === 'rescued') {
+      return '#22c55e'; // green
+    }
+    return '#22c55e'; // green default
+  };
 
-    // Initialize map centered on Telangana mine coordinates
-    map.current = new mapboxgl.Map({
-      container: mapContainer.current,
-      style: 'mapbox://styles/mapbox/standard',
-      center: [79.5833, 18.6667], // Telangana coordinates
-      zoom: 15,
-      pitch: 45,
-    });
-
-    map.current.addControl(new mapboxgl.NavigationControl(), 'top-right');
-
-    return () => {
-      map.current?.remove();
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!map.current) return;
-
-    // Remove old markers
-    Object.values(markersRef.current).forEach(marker => marker.remove());
-    markersRef.current = {};
-
-    // Add markers for each unit
-    units.forEach(unit => {
-      const el = document.createElement('div');
-      el.className = 'custom-marker';
-      el.style.width = '24px';
-      el.style.height = '24px';
-      el.style.borderRadius = '50%';
-      el.style.cursor = 'pointer';
-      el.style.border = '3px solid';
-      
-      // Set marker color based on status
-      if (unit.status === 'initial-alert') {
-        el.style.backgroundColor = 'hsl(var(--destructive))';
-        el.style.borderColor = 'hsl(var(--destructive))';
-        el.style.animation = 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite';
-      } else if (unit.status === 'worker-escalation') {
-        el.style.backgroundColor = 'hsl(var(--destructive))';
-        el.style.borderColor = 'hsl(var(--destructive))';
-        el.style.boxShadow = '0 0 20px hsl(var(--destructive))';
-      } else if (unit.status === 'rescued') {
-        el.style.backgroundColor = 'hsl(var(--success))';
-        el.style.borderColor = 'hsl(var(--success))';
-      } else {
-        el.style.backgroundColor = 'hsl(var(--success))';
-        el.style.borderColor = 'hsl(0 0% 50%)';
-      }
-
-      const marker = new mapboxgl.Marker(el)
-        .setLngLat([unit.location.x, unit.location.y])
-        .setPopup(
-          new mapboxgl.Popup({ offset: 25 })
-            .setHTML(`
-              <div style="color: hsl(var(--foreground)); font-family: monospace; padding: 8px;">
-                <strong>${unit.name}</strong><br/>
-                <span style="color: hsl(var(--muted-foreground));">${unit.zone}</span><br/>
-                <span style="color: hsl(var(--primary));">Status: ${unit.status.toUpperCase()}</span>
-              </div>
-            `)
-        )
-        .addTo(map.current!);
-
-      el.addEventListener('click', () => {
-        onUnitClick(unit);
-      });
-
-      markersRef.current[unit.id] = marker;
-    });
-  }, [units, onUnitClick]);
+  const handleMarkerClick = (unit: MineUnit) => {
+    setSelectedUnit(unit);
+    onUnitClick(unit);
+  };
 
   return (
     <div className="relative h-full w-full rounded-sm border-2 border-border overflow-hidden">
-      <div ref={mapContainer} className="absolute inset-0" />
-      <div className="absolute top-4 left-4 bg-card/95 border-2 border-border rounded-sm p-3 backdrop-blur-sm">
+      <APIProvider apiKey={GOOGLE_MAPS_API_KEY}>
+        <Map
+          defaultCenter={{ lat: 18.6667, lng: 79.5833 }}
+          defaultZoom={15}
+          mapId="mine-control-map"
+          className="w-full h-full"
+        >
+          {units.map((unit) => (
+            <AdvancedMarker
+              key={unit.id}
+              position={{ lat: unit.location.y, lng: unit.location.x }}
+              onClick={() => handleMarkerClick(unit)}
+            >
+              <div
+                className="w-6 h-6 rounded-full cursor-pointer border-3 transition-all"
+                style={{
+                  backgroundColor: getMarkerColor(unit),
+                  borderColor: getMarkerColor(unit),
+                  animation: unit.status === 'initial-alert' ? 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite' : 'none',
+                  boxShadow: unit.status === 'worker-escalation' ? `0 0 20px ${getMarkerColor(unit)}` : 'none',
+                }}
+              />
+            </AdvancedMarker>
+          ))}
+
+          {selectedUnit && (
+            <InfoWindow
+              position={{ lat: selectedUnit.location.y, lng: selectedUnit.location.x }}
+              onCloseClick={() => setSelectedUnit(null)}
+            >
+              <div className="font-mono text-xs p-2">
+                <strong>{selectedUnit.name}</strong><br/>
+                <span className="text-muted-foreground">{selectedUnit.zone}</span><br/>
+                <span className="text-primary">Status: {selectedUnit.status.toUpperCase()}</span>
+              </div>
+            </InfoWindow>
+          )}
+        </Map>
+      </APIProvider>
+      
+      <div className="absolute top-4 left-4 bg-card/95 border-2 border-border rounded-sm p-3 backdrop-blur-sm z-10">
         <div className="font-mono text-xs font-bold uppercase text-primary mb-2">
           Mine Map Legend
         </div>
