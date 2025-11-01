@@ -22,7 +22,7 @@ export function MapView({ units, onUnitClick }: MapViewProps) {
     // Initialize map centered on Telangana mine coordinates
     map.current = new mapboxgl.Map({
       container: mapContainer.current,
-      style: 'mapbox://styles/mapbox/dark-v11',
+      style: 'mapbox://styles/mapbox/standard',
       center: [79.5833, 18.6667], // Telangana coordinates
       zoom: 15,
       pitch: 45,
