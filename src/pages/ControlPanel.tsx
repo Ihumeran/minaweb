@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react';
-import { Shield, TrendingUp, Radio } from 'lucide-react';
+import { Shield, TrendingUp, Radio, Map } from 'lucide-react';
 import { MineUnit } from '@/types/mine-system';
 import { UnitCard } from '@/components/control-panel/UnitCard';
 import { AlertModal } from '@/components/control-panel/AlertModal';
 import { UnitDetailModal } from '@/components/control-panel/UnitDetailModal';
+import { MapView } from '@/components/control-panel/MapView';
+import { Button } from '@/components/ui/button';
 import { checkSensorThresholds } from '@/lib/sensor-utils';
 import { useToast } from '@/hooks/use-toast';
 import { useRealtimeUnits } from '@/hooks/useRealtimeUnits';
@@ -14,6 +16,7 @@ const ControlPanel = () => {
   const [alertModalOpen, setAlertModalOpen] = useState(false);
   const [detailModalOpen, setDetailModalOpen] = useState(false);
   const [sirenPlaying, setSirenPlaying] = useState(false);
+  const [showMap, setShowMap] = useState(true);
   const { toast } = useToast();
 
   // Monitor for alerts
@@ -106,7 +109,16 @@ const ControlPanel = () => {
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowMap(!showMap)}
+              className="font-mono"
+            >
+              <Map className="h-4 w-4 mr-2" />
+              {showMap ? 'Hide Map' : 'Show Map'}
+            </Button>
             {sirenPlaying && (
               <div className="flex items-center gap-2 rounded-sm border-2 border-destructive bg-destructive/20 px-4 py-2 animate-pulse-alert">
                 <Radio className="h-5 w-5 text-destructive" />
@@ -136,6 +148,18 @@ const ControlPanel = () => {
           ))}
         </div>
       </div>
+
+      {/* Map View */}
+      {showMap && (
+        <div className="mb-8">
+          <h2 className="mb-4 font-mono text-xl font-bold uppercase text-foreground">
+            3D Mine Map - Live Unit Locations
+          </h2>
+          <div className="h-[500px]">
+            <MapView units={units} onUnitClick={handleUnitClick} />
+          </div>
+        </div>
+      )}
 
       {/* Unit Cards */}
       <div className="mb-8">
