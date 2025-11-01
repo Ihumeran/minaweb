@@ -9,7 +9,7 @@ interface MapViewProps {
 }
 
 // Mapbox public token
-mapboxgl.accessToken = 'pk.eyJ1Ijoi.c3RhcjRmcmk9pZCI.sImEiO.iJja3pMjNNZnAzcGQ3Mm9vMTdkMDVneGd5In0.JNouDdGA-nuHFqrCvqYUGA';
+mapboxgl.accessToken = 'pk.eyJ1IjoiYWltYXN0ZXIiLCJhIjoiY21oZnY0bnQwMDloejJrczM5c3Fva28xaiJ9.81M4ZH4ALkx8Pz34bdAXvQ';
 
 export function MapView({ units, onUnitClick }: MapViewProps) {
   const mapContainer = useRef<HTMLDivElement>(null);
