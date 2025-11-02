@@ -9,7 +9,7 @@ const Index = () => {
   const navigate = useNavigate();
   const [userId, setUserId] = useState('');
   const [password, setPassword] = useState('');
-  const [mine, setMine] = useState('Adriyala Mine Project, Telangana');
+  const [mine, setMine] = useState('Bingham Mine Project, Utah');
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();

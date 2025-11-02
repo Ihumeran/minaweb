@@ -31,8 +31,8 @@ export function MapView({ units, onUnitClick }: MapViewProps) {
     <div className="relative h-full w-full rounded-sm border-2 border-border overflow-hidden">
       <APIProvider apiKey={GOOGLE_MAPS_API_KEY}>
         <Map
-          defaultCenter={{ lat: 18.6667, lng: 79.5833 }}
-          defaultZoom={15}
+          defaultCenter={{ lat: 40.5283, lng: -112.1658 }}
+          defaultZoom={17}
           mapId="mine-control-map"
           className="w-full h-full"
         >

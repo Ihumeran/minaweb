@@ -105,7 +105,7 @@ const ControlPanel = () => {
                 Minnaweb Control Panel
               </h1>
               <p className="font-mono text-sm text-muted-foreground">
-                Adriyala Mine Project, Telangana
+                Bingham Mine Project, Utah
               </p>
             </div>
           </div>

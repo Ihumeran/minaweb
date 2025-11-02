@@ -23,9 +23,9 @@ export function generateMockSensors(isAlert: boolean = false): SensorData {
 export const MOCK_UNITS: MineUnit[] = [
   {
     id: 'unit-001',
-    name: 'Minalloon Unit 001',
-    zone: 'Sector A-1',
-    location: { x: 79.583, y: 18.666, z: -120 },
+    name: 'Bingham Canyon Mine Main',
+    zone: 'Main Pit',
+    location: { x: -112.1658, y: 40.5283, z: -120 },
     sensors: generateMockSensors(),
     status: 'normal',
     battery: 85,
@@ -36,9 +36,9 @@ export const MOCK_UNITS: MineUnit[] = [
   },
   {
     id: 'unit-002',
-    name: 'Minalloon Unit 002',
-    zone: 'Sector B-2',
-    location: { x: 79.584, y: 18.667, z: -145 },
+    name: 'Unit 2',
+    zone: 'North Sector',
+    location: { x: -112.1640, y: 40.5295, z: -145 },
     sensors: generateMockSensors(),
     status: 'normal',
     battery: 72,
@@ -49,9 +49,9 @@ export const MOCK_UNITS: MineUnit[] = [
   },
   {
     id: 'unit-003',
-    name: 'Minalloon Unit 003',
-    zone: 'Sector C-3',
-    location: { x: 79.585, y: 18.668, z: -165 },
+    name: 'Unit 3',
+    zone: 'South Sector',
+    location: { x: -112.1675, y: 40.5270, z: -165 },
     sensors: generateMockSensors(),
     status: 'normal',
     battery: 91,
