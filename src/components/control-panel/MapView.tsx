@@ -33,34 +33,49 @@ export function MapView({ units, onUnitClick }: MapViewProps) {
     map.current = new mapboxgl.Map({
       container: mapContainer.current,
       style: 'mapbox://styles/mapbox/standard-satellite',
-      center: [-112.1658, 40.5283],
-      zoom: 16,
+      center: [-112.1658, 40.5283], // Bingham Canyon Mine center
+      zoom: 15.5,
+      pitch: 45,
     });
 
     // Add navigation controls
     map.current.addControl(new mapboxgl.NavigationControl(), 'top-right');
 
-    // Add permanent mine location label
+    // Add permanent mine location label at center
     map.current.on('load', () => {
+      // Add a larger marker at the main mine location
+      const mainLocationEl = document.createElement('div');
+      mainLocationEl.style.width = '40px';
+      mainLocationEl.style.height = '40px';
+      mainLocationEl.style.borderRadius = '50%';
+      mainLocationEl.style.backgroundColor = 'rgba(14, 165, 233, 0.3)';
+      mainLocationEl.style.border = '3px solid #0ea5e9';
+      mainLocationEl.style.boxShadow = '0 0 30px rgba(14, 165, 233, 0.6)';
+      
+      new mapboxgl.Marker(mainLocationEl)
+        .setLngLat([-112.1658, 40.5283])
+        .addTo(map.current!);
+
       const mineLabel = new mapboxgl.Popup({
         closeButton: false,
         closeOnClick: false,
         className: 'mine-location-label',
-        offset: [0, -30]
+        offset: [0, -40]
       })
         .setLngLat([-112.1658, 40.5283])
         .setHTML(`
           <div style="
             font-family: monospace; 
-            font-size: 14px; 
+            font-size: 16px; 
             font-weight: bold; 
             color: #fff; 
-            background: rgba(0, 0, 0, 0.8);
-            padding: 8px 12px;
-            border-radius: 4px;
+            background: rgba(14, 165, 233, 0.95);
+            padding: 10px 16px;
+            border-radius: 6px;
             border: 2px solid #0ea5e9;
             text-align: center;
             white-space: nowrap;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
           ">
             📍 BINGHAM CANYON MINE
           </div>
