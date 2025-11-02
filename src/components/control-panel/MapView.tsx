@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { APIProvider, Map, AdvancedMarker, InfoWindow } from '@vis.gl/react-google-maps';
+import { useEffect, useRef, useState } from 'react';
+import mapboxgl from 'mapbox-gl';
+import 'mapbox-gl/dist/mapbox-gl.css';
 import { MineUnit } from '@/types/mine-system';
 
 interface MapViewProps {
@@ -7,11 +8,14 @@ interface MapViewProps {
   onUnitClick: (unit: MineUnit) => void;
 }
 
-// Add your Google Maps API key here
-const GOOGLE_MAPS_API_KEY = 'YOUR_GOOGLE_MAPS_API_KEY';
+// Mapbox token
+mapboxgl.accessToken = 'pk.eyJ1IjoiYWltYXN0ZXIiLCJhIjoiY21oZnY0bnQwMDloejJrczM5c3Fva28xaiJ9.81M4ZH4ALkx8Pz34bdAXvQ';
 
 export function MapView({ units, onUnitClick }: MapViewProps) {
-  const [selectedUnit, setSelectedUnit] = useState<MineUnit | null>(null);
+  const mapContainer = useRef<HTMLDivElement>(null);
+  const map = useRef<mapboxgl.Map | null>(null);
+  const markersRef = useRef<mapboxgl.Marker[]>([]);
+  const popupRef = useRef<mapboxgl.Popup | null>(null);
 
   const getMarkerColor = (unit: MineUnit) => {
     if (unit.status === 'initial-alert' || unit.status === 'worker-escalation') {
@@ -22,52 +26,83 @@ export function MapView({ units, onUnitClick }: MapViewProps) {
     return '#22c55e'; // green default
   };
 
-  const handleMarkerClick = (unit: MineUnit) => {
-    setSelectedUnit(unit);
-    onUnitClick(unit);
-  };
+  useEffect(() => {
+    if (!mapContainer.current) return;
+
+    // Initialize map
+    map.current = new mapboxgl.Map({
+      container: mapContainer.current,
+      style: 'mapbox://styles/mapbox/standard-satellite',
+      center: [-112.1658, 40.5283],
+      zoom: 16,
+    });
+
+    // Add navigation controls
+    map.current.addControl(new mapboxgl.NavigationControl(), 'top-right');
+
+    return () => {
+      map.current?.remove();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!map.current) return;
+
+    // Clear existing markers
+    markersRef.current.forEach(marker => marker.remove());
+    markersRef.current = [];
+
+    // Add markers for each unit
+    units.forEach((unit) => {
+      const el = document.createElement('div');
+      el.className = 'cursor-pointer transition-all';
+      el.style.width = '24px';
+      el.style.height = '24px';
+      el.style.borderRadius = '50%';
+      el.style.backgroundColor = getMarkerColor(unit);
+      el.style.border = `3px solid ${getMarkerColor(unit)}`;
+      
+      if (unit.status === 'initial-alert') {
+        el.style.animation = 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite';
+      }
+      if (unit.status === 'worker-escalation') {
+        el.style.boxShadow = `0 0 20px ${getMarkerColor(unit)}`;
+      }
+
+      const marker = new mapboxgl.Marker(el)
+        .setLngLat([unit.location.x, unit.location.y])
+        .addTo(map.current!);
+
+      el.addEventListener('click', () => {
+        onUnitClick(unit);
+        
+        // Remove existing popup
+        if (popupRef.current) {
+          popupRef.current.remove();
+        }
+
+        // Create new popup
+        const popupContent = `
+          <div style="font-family: monospace; font-size: 12px; padding: 8px;">
+            <strong>${unit.name}</strong><br/>
+            <span style="color: #888;">${unit.zone}</span><br/>
+            <span style="color: #0ea5e9;">Status: ${unit.status.toUpperCase()}</span>
+          </div>
+        `;
+
+        popupRef.current = new mapboxgl.Popup({ offset: 25 })
+          .setLngLat([unit.location.x, unit.location.y])
+          .setHTML(popupContent)
+          .addTo(map.current!);
+      });
+
+      markersRef.current.push(marker);
+    });
+  }, [units, onUnitClick]);
 
   return (
     <div className="relative h-full w-full rounded-sm border-2 border-border overflow-hidden">
-      <APIProvider apiKey={GOOGLE_MAPS_API_KEY}>
-        <Map
-          defaultCenter={{ lat: 40.5283, lng: -112.1658 }}
-          defaultZoom={17}
-          mapId="mine-control-map"
-          className="w-full h-full"
-        >
-          {units.map((unit) => (
-            <AdvancedMarker
-              key={unit.id}
-              position={{ lat: unit.location.y, lng: unit.location.x }}
-              onClick={() => handleMarkerClick(unit)}
-            >
-              <div
-                className="w-6 h-6 rounded-full cursor-pointer border-3 transition-all"
-                style={{
-                  backgroundColor: getMarkerColor(unit),
-                  borderColor: getMarkerColor(unit),
-                  animation: unit.status === 'initial-alert' ? 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite' : 'none',
-                  boxShadow: unit.status === 'worker-escalation' ? `0 0 20px ${getMarkerColor(unit)}` : 'none',
-                }}
-              />
-            </AdvancedMarker>
-          ))}
-
-          {selectedUnit && (
-            <InfoWindow
-              position={{ lat: selectedUnit.location.y, lng: selectedUnit.location.x }}
-              onCloseClick={() => setSelectedUnit(null)}
-            >
-              <div className="font-mono text-xs p-2">
-                <strong>{selectedUnit.name}</strong><br/>
-                <span className="text-muted-foreground">{selectedUnit.zone}</span><br/>
-                <span className="text-primary">Status: {selectedUnit.status.toUpperCase()}</span>
-              </div>
-            </InfoWindow>
-          )}
-        </Map>
-      </APIProvider>
+      <div ref={mapContainer} className="w-full h-full" />
       
       <div className="absolute top-4 left-4 bg-card/95 border-2 border-border rounded-sm p-3 backdrop-blur-sm z-10">
         <div className="font-mono text-xs font-bold uppercase text-primary mb-2">
