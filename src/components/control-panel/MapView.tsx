@@ -40,6 +40,34 @@ export function MapView({ units, onUnitClick }: MapViewProps) {
     // Add navigation controls
     map.current.addControl(new mapboxgl.NavigationControl(), 'top-right');
 
+    // Add permanent mine location label
+    map.current.on('load', () => {
+      const mineLabel = new mapboxgl.Popup({
+        closeButton: false,
+        closeOnClick: false,
+        className: 'mine-location-label',
+        offset: [0, -30]
+      })
+        .setLngLat([-112.1658, 40.5283])
+        .setHTML(`
+          <div style="
+            font-family: monospace; 
+            font-size: 14px; 
+            font-weight: bold; 
+            color: #fff; 
+            background: rgba(0, 0, 0, 0.8);
+            padding: 8px 12px;
+            border-radius: 4px;
+            border: 2px solid #0ea5e9;
+            text-align: center;
+            white-space: nowrap;
+          ">
+            📍 BINGHAM CANYON MINE
+          </div>
+        `)
+        .addTo(map.current!);
+    });
+
     return () => {
       map.current?.remove();
     };
