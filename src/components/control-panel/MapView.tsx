@@ -99,17 +99,24 @@ export function MapView({ units, onUnitClick }: MapViewProps) {
     units.forEach((unit) => {
       const el = document.createElement('div');
       el.className = 'cursor-pointer transition-all';
-      el.style.width = '24px';
-      el.style.height = '24px';
+      
+      const color = getMarkerColor(unit);
+      
+      // Create marker with status-based styling
+      el.style.width = '28px';
+      el.style.height = '28px';
       el.style.borderRadius = '50%';
-      el.style.backgroundColor = getMarkerColor(unit);
-      el.style.border = `3px solid ${getMarkerColor(unit)}`;
+      el.style.backgroundColor = color;
+      el.style.border = `4px solid ${color}`;
+      el.style.boxShadow = `0 0 15px ${color}`;
       
       if (unit.status === 'initial-alert') {
         el.style.animation = 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite';
+        el.style.boxShadow = `0 0 25px ${color}`;
       }
       if (unit.status === 'worker-escalation') {
-        el.style.boxShadow = `0 0 20px ${getMarkerColor(unit)}`;
+        el.style.boxShadow = `0 0 30px ${color}`;
+        el.style.border = `5px solid ${color}`;
       }
 
       const marker = new mapboxgl.Marker(el)
@@ -124,12 +131,30 @@ export function MapView({ units, onUnitClick }: MapViewProps) {
           popupRef.current.remove();
         }
 
+        // Status badge color
+        let statusColor = '#22c55e'; // green for normal/rescued
+        if (unit.status === 'initial-alert' || unit.status === 'worker-escalation') {
+          statusColor = '#ef4444'; // red for alerts
+        }
+
         // Create new popup
         const popupContent = `
-          <div style="font-family: monospace; font-size: 12px; padding: 8px;">
-            <strong>${unit.name}</strong><br/>
+          <div style="font-family: monospace; font-size: 13px; padding: 10px;">
+            <strong style="font-size: 14px;">${unit.name}</strong><br/>
             <span style="color: #888;">${unit.zone}</span><br/>
-            <span style="color: #0ea5e9;">Status: ${unit.status.toUpperCase()}</span>
+            <div style="
+              margin-top: 6px; 
+              padding: 4px 8px; 
+              background: ${statusColor}; 
+              color: white; 
+              border-radius: 4px; 
+              display: inline-block;
+              font-weight: bold;
+              text-transform: uppercase;
+              font-size: 11px;
+            ">
+              ${unit.status === 'initial-alert' ? '🚨 EMERGENCY' : unit.status === 'rescued' ? '✓ RESCUED' : '✓ NORMAL'}
+            </div>
           </div>
         `;
 
