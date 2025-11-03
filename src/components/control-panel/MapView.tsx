@@ -18,6 +18,11 @@ export function MapView({ units, onUnitClick }: MapViewProps) {
   const popupRef = useRef<mapboxgl.Popup | null>(null);
 
   const getMarkerColor = (unit: MineUnit) => {
+    // Minalloon units are always blue
+    if (unit.id.startsWith('minalloon-')) {
+      return '#3b82f6'; // blue
+    }
+    
     if (unit.status === 'initial-alert' || unit.status === 'worker-escalation') {
       return '#ef4444'; // red
     } else if (unit.status === 'rescued') {
@@ -192,6 +197,10 @@ export function MapView({ units, onUnitClick }: MapViewProps) {
           <div className="flex items-center gap-2">
             <div className="w-3 h-3 rounded-full bg-success border-2 border-success" />
             <span className="text-muted-foreground">Rescued</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="w-3 h-3 rounded-full bg-blue-500 border-2 border-blue-500" />
+            <span className="text-muted-foreground">Minalloon Unit</span>
           </div>
         </div>
       </div>
