@@ -18,18 +18,13 @@ export function MapView({ units, onUnitClick }: MapViewProps) {
   const popupRef = useRef<mapboxgl.Popup | null>(null);
 
   const getMarkerColor = (unit: MineUnit) => {
-    // Minalloon units are always blue
-    if (unit.id.startsWith('minalloon-')) {
-      return '#3b82f6'; // blue
-    }
-    
-    // Other units follow status-based coloring
+    // All units follow status-based coloring
     if (unit.status === 'initial-alert' || unit.status === 'worker-escalation') {
-      return '#ef4444'; // red
-    } else if (unit.status === 'rescued') {
-      return '#22c55e'; // green
+      return '#ef4444'; // red for alerts
+    } else if (unit.status === 'rescued' || unit.status === 'normal') {
+      return '#3b82f6'; // blue for normal and rescued
     }
-    return '#22c55e'; // green default (normal status)
+    return '#3b82f6'; // blue default
   };
 
   useEffect(() => {
@@ -184,7 +179,7 @@ export function MapView({ units, onUnitClick }: MapViewProps) {
         </div>
         <div className="space-y-1 font-mono text-xs">
           <div className="flex items-center gap-2">
-            <div className="w-3 h-3 rounded-full bg-success border-2 border-chart-2" />
+            <div className="w-3 h-3 rounded-full bg-blue-500 border-2 border-blue-500" />
             <span className="text-muted-foreground">Normal</span>
           </div>
           <div className="flex items-center gap-2">
@@ -196,7 +191,7 @@ export function MapView({ units, onUnitClick }: MapViewProps) {
             <span className="text-muted-foreground">Escalation</span>
           </div>
           <div className="flex items-center gap-2">
-            <div className="w-3 h-3 rounded-full bg-success border-2 border-success" />
+            <div className="w-3 h-3 rounded-full bg-blue-500 border-2 border-blue-500" />
             <span className="text-muted-foreground">Rescued</span>
           </div>
           <div className="flex items-center gap-2">
