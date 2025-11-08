@@ -64,8 +64,8 @@ export const MOCK_UNITS: MineUnit[] = [
   },
   {
     id: 'minalloon-001',
-    name: 'Minalloon Unit 1',
-    zone: 'West Perimeter',
+    name: 'Minalloon Alpha',
+    zone: 'Zone A-1',
     location: { x: -112.1690, y: 40.5275, z: -130 },
     sensors: generateMockSensors(),
     status: 'normal',
@@ -77,8 +77,8 @@ export const MOCK_UNITS: MineUnit[] = [
   },
   {
     id: 'minalloon-002',
-    name: 'Minalloon Unit 2',
-    zone: 'North Perimeter',
+    name: 'Minalloon Beta',
+    zone: 'Zone B-2',
     location: { x: -112.1645, y: 40.5310, z: -110 },
     sensors: generateMockSensors(),
     status: 'normal',
@@ -90,8 +90,8 @@ export const MOCK_UNITS: MineUnit[] = [
   },
   {
     id: 'minalloon-003',
-    name: 'Minalloon Unit 3',
-    zone: 'Southwest Perimeter',
+    name: 'Minalloon Gamma',
+    zone: 'Zone C-3',
     location: { x: -112.1670, y: 40.5255, z: -155 },
     sensors: generateMockSensors(),
     status: 'normal',

@@ -18,17 +18,13 @@ export function MapView({ units, onUnitClick }: MapViewProps) {
   const popupRef = useRef<mapboxgl.Popup | null>(null);
 
   const getMarkerColor = (unit: MineUnit) => {
-    // Minalloon units are always blue
-    if (unit.id.startsWith('minalloon-')) {
-      return '#3b82f6'; // blue
-    }
-    
+    // All units follow status-based coloring
     if (unit.status === 'initial-alert' || unit.status === 'worker-escalation') {
       return '#ef4444'; // red
     } else if (unit.status === 'rescued') {
       return '#22c55e'; // green
     }
-    return '#22c55e'; // green default
+    return '#22c55e'; // green default (normal status)
   };
 
   useEffect(() => {
