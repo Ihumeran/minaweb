@@ -46,7 +46,7 @@ export function UnitDetailModal({ unit, open, onClose }: UnitDetailModalProps) {
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl border-2 border-border bg-card">
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto border-2 border-border bg-card">
         <DialogHeader>
           <div className="flex items-center gap-3">
             <div className="rounded-sm bg-primary/20 p-3">
