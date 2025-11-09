@@ -1,1 +1,4 @@
 project_id = "znrhbbwjsfcaluoxnpns"
+
+[functions.worker-ai-chat]
+verify_jwt = false
