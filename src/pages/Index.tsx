@@ -96,26 +96,26 @@ const Index = () => {
             <Button
               variant="outline"
               size="sm"
-              onClick={() => navigate('/worker/unit-001')}
+              onClick={() => navigate('/worker/minalloon-001')}
               className="flex-1 border-border font-mono text-xs"
             >
-              Unit 001
+              Minalloon 001
             </Button>
             <Button
               variant="outline"
               size="sm"
-              onClick={() => navigate('/worker/unit-002')}
+              onClick={() => navigate('/worker/minalloon-002')}
               className="flex-1 border-border font-mono text-xs"
             >
-              Unit 002
+              Minalloon 002
             </Button>
             <Button
               variant="outline"
               size="sm"
-              onClick={() => navigate('/worker/unit-003')}
+              onClick={() => navigate('/worker/minalloon-003')}
               className="flex-1 border-border font-mono text-xs"
             >
-              Unit 003
+              Minalloon 003
             </Button>
           </div>
         </div>
