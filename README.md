@@ -1,73 +1,28 @@
-# Welcome to your Lovable project
+# Mine Guardian Pro
 
-## Project info
+Minnaweb Emergency System: Finalized Development PromptProject Goal: Develop a secure, real-time, two-way web application for mine safety with professional, themed, and highly functional interfaces for safety personnel and mine workers.1. Core Technical and Architectural BlueprintThe entire system relies on real-time, bidirectional communication utilizing a WebSocket connection for low-latency data transfer between all components: the ESP32 modules (Minalloon Units), the backend server, and both web interfaces.The backend must be built using FastAPI to host the WebSocket server, efficiently handling persistent, asynchronous connections. The AI Chatbot functionality in the worker interface must leverage OpenAI GPT-4o accessed via the Emergent LLM Key. Mapping will be handled by a library such as Mapbox or Leaflet, using custom overlays for the X, Y, Z coordinate system of the Adriyala Mine Project, Telangana (3 units for prototype).1.1. Technical and Data RequirementsThe ESP32 module will transmit five sensor readings and GPS coordinates (X, Y, Z).Sensor Suite (5): Accelerometer, Vibration Sensor, Pressure Sensor (Detection/Trigger) and Temperature Sensor, Gas Sensor ($\text{CO}/\text{CH}_4$) (Monitoring).Location Data: GPS Coordinates (X, Y, Z) are used to pinpoint the unit's location inside the mine.Placeholder Sensor Thresholds for Testing:The development team will implement the Alert Logic using the following placeholder thresholds:Accelerometer (X, Y, or Z): $3.5 \text{ g}$Vibration Sensor: $10.0 \text{ RMS}$Pressure Sensor: $120.0 \text{ kPa}$Temperature Sensor: $45.0 \text{ \textdegree C}$Gas Sensor ($\text{CO}/\text{CH}_4$): $1.5 \text{ \% Volume}$Critical Alert Logic: An alert is triggered if any two of the five sensor readings exceed their respective placeholder threshold values.Final Safety Station Coordinates for Testing:Since official coordinates are unavailable, the Safety Station Entry Point for route guidance calculation will be set as:Coordinates (X, Y, Z): $79^\circ 35' 00'' \text{ E}, 18^\circ 40' 00'' \text{ N}, -50 \text{ meters}$ (This represents a surface-level administrative building or vertical shaft entry point).2. Interface A: Mine Safety Person (Minnaweb Control Panel)This interface requires a professional, industrial design utilizing a dark mode (charcoal/black background), high-contrast text, and metallic/yellow accents for a strong mining/safety theme. The visual aesthetic should be "Digital Blueprint on Metal," using monospace fonts and crisp lines.2.1. Authentication and Access ControlA simple login screen requires User ID and Password. A mandatory field "Active Mine/Zone" must be completed, filtered to "Adriyala Mine Project, Telangana."2.2. Monitoring Dashboard and GIS ViewThe default operational view must center on the Adriyala Mine.3D Mine Map (GIS View): Display the simplified mine schematic.Unit Status Icons (Priority): Normal units are marked with a Green Square. An Initial Alert is a Flashing Red Light/Icon. A Worker Escalation is a Solid Red Dot (pulsating). Rescue Confirmed is a Solid Blue Dot.Overall Status Panel: Prominently display the Sector Average for all five sensor types.Unit Data Cards (3): Display unit name, zone, and a quick indicator for each sensor.2.3. Emergency Alert SystemThe system uses two alert levels based on the (Air Raid Siren - TBD Sound File).Initial Alert (Sensor Triggered): A loud siren sound must immediately play and loop continuously. The map marker changes to a Flashing Red Light/Icon. A mandatory modal pop-up displays location (X, Y, Z), all five current sensor readings, and the Cause.Worker Escalation Alert (CRITICAL): Triggered by the worker’s EMERGENCY button. The siren sound must significantly increase in volume and change its audible pattern. The map marker changes to a Solid Red Dot.2.4. Response and Communication Flow (Enhanced)Internal Route Guidance: The interface must immediately calculate and display a clear, step-by-step path on the 3D map from the Safety Station (Coordinates defined above) to the incident.Feature Enhancement: Path Elevation Indicator: Show a small, real-time elevation profile (Z-axis change) along the suggested route to aid response teams.Rescue Time Confirmation (Mandatory): A modal appears post-Alert Details, asking "How much time to rescue?" (Options: 1 Hour / 2 Hours / 3 Hours / 4 Hours). The selected time is immediately pushed as the Rescue ETA to Interface B.Messaging Notification: A distinct, flashing yellow envelope icon appears on the unit's data card when a new message is received from the Mine Worker's interface.Siren Resolution Logic: The continuous siren sound is not manually dismissible. It only silences when the workers press the "I Am Rescued" button on Interface B.Unit Information Large View (Clickable Card): Opens a detailed modal displaying large-scale sensor data and a Communication Log showing all AI Chatbot questions and direct messages from the miner.2.5. New Feature: Data Trend Analysis (Historical View)A tab or button within the Unit Information Large View must access a Historical Data Graph. This graph should plot the last 4 hours of data for the two sensors that triggered the alert, aiding in identifying the pattern of the event.3. Interface B: Mine Worker (Minnaweb Feedback Screen)This interface must be simple, high-contrast, and reassuring, using a "Survival Mode" theme with a black background and Cyan/Aqua text for data readouts.3.1. Status and ReadingsAuto-Login: The screen must be automatically logged in and displaying data relevant to its specific unit.Sensor Display: Prominently displays the current, real-time readings for all five sensors. Readings near the placeholder threshold should subtly shift color to Safety Yellow as a visual caution.Rescue ETA: Displays the time confirmed by the Safety Person in a massive, central font: e.g., "RESCUE ETA: [2 HOURS]."3.2. Communication and Support (Enhanced)AI Chatbot: The interactive chat must provide quick access to Minalloon instructions and First Aid/Safety Guidance.Messaging Option: A simple input field and a "SEND" button for direct communication with the Control Panel.New Feature: Battery/Signal Status: Display a small, but persistent icon indicating the ESP32 Battery Level and the GPRS/Wi-Fi Signal Strength.3.3. Critical Action ButtonsButtons must be large, high-contrast, and instantly responsive.Emergency/Escalation Button: A massive, bright Red button labeled "MEDICAL EMERGENCY / ESCALATE." Pressing this triggers the siren volume increase/pattern change on Interface A and sets the map marker to a Solid Red Dot.Resolution Button: A large, clear Bright Green button labeled "I Am Rescued." Pressing this immediately silences the siren on Interface A and updates the map marker to a Blue Dot.
 
-**URL**: https://lovable.dev/projects/b949cd4b-7a7c-4676-aafc-0b31746ce7dc
+When we send a message frm the Minnaweb Feedback Screen pls make it receive by the Minnaweb Control Panel.
 
-## How can I edit this code?
+This project was built with [Lovable](https://lovable.dev).
 
-There are several ways of editing your application.
+**Live app**: https://minaweb.lovable.app
 
-**Use Lovable**
+## Build with Lovable
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/b949cd4b-7a7c-4676-aafc-0b31746ce7dc) and start prompting.
+Continue developing this project in the [Lovable editor](https://lovable.dev/projects/b949cd4b-7a7c-4676-aafc-0b31746ce7dc).
 
-Changes made via Lovable will be committed automatically to this repo.
+- **Ship faster**: describe what you want to build and Lovable handles the code.
+- **Stay in sync**: every change made in Lovable is committed straight to this repository.
+- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
 
-**Use your preferred IDE**
+## Development
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
+git clone <this-repository-url>
+cd <repository-name>
 npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
 npm run dev
 ```
-
-**Edit a file directly in GitHub**
-
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
-
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/b949cd4b-7a7c-4676-aafc-0b31746ce7dc) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
